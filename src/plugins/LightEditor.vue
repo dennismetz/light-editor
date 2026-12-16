@@ -53,6 +53,20 @@ const editor: ShallowRef<Editor | undefined> = useEditor({
   },
 });
 
+/**
+ * Inserts text or HTML at the cursor (replacing a selection) and keeps the focus in the editor, e.g. a placeholder
+ * chosen from a list next to the editor. Without a cursor yet the content goes to the end.
+ */
+function insertContent(value: string): boolean {
+  return editor.value?.chain().focus().insertContent(value).run() ?? false;
+}
+
+function focus(position: "start" | "end" | null = null): void {
+  editor.value?.commands.focus(position);
+}
+
+defineExpose({ editor, insertContent, focus });
+
 watch(content, (value) => {
   if (value !== editor.value?.getHTML()) {
     // Seit Tiptap 3 löst setContent standardmäßig ein Update aus; Änderungen von außen sollen nicht zurückgemeldet werden
