@@ -8,3 +8,45 @@
 .editor-container .ProseMirror:focus {
   outline: none;
 }
+
+/* the button is an item of the toolbar, the row with the input takes a line of its own below the buttons */
+.editor-tool {
+  display: contents;
+}
+
+.editor-tool-row {
+  order: 1;
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.editor-tool-row input {
+  flex: 1 1 10rem;
+  width: auto;
+}
+
+.editor-tool-error {
+  flex-basis: 100%;
+}
+
+.editor-icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.editor-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  min-height: 2rem;
+}
+
+.editor-image.ProseMirror-selectednode {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

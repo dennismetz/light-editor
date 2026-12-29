@@ -7,12 +7,27 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import components from "./components";
 import type { Component } from "./components";
+import LinkMenu from "./components/LinkMenu.vue";
+import ImageMenu from "./components/ImageMenu.vue";
+import { ReferencedImage } from "./image";
+import type { ImageSource } from "./image";
+import { defaultLabels } from "./labels";
+import type { Labels } from "./labels";
 
 const props = defineProps<{
   modelValue: string;
   classic?: boolean;
   advanced?: boolean;
   basic?: boolean;
+  /** Offers links. Off by default: without it links are dropped, also from pasted text. Read once at the start. */
+  links?: boolean;
+  /** Which addresses a link may have; without it every address tiptap considers safe */
+  isAllowedLink?: (address: string) => boolean;
+  /** Offers images: how to store and to display them. Off by default. Read once at the start. */
+  images?: ImageSource;
+  /** accept attribute of the file dialog, e.g. "image/jpeg,image/png" */
+  imageTypes?: string;
+  labels?: Partial<Labels>;
 }>();
 
 const emit = defineEmits<{
@@ -37,6 +52,8 @@ const fileteredComponents = computed(() => {
   return components.filter(renderCondition);
 });
 
+const allLabels = computed<Labels>(() => ({ ...defaultLabels, ...props.labels }));
+
 const editor: ShallowRef<Editor | undefined> = useEditor({
   content: content.value,
   onUpdate: () => {
@@ -45,7 +62,23 @@ const editor: ShallowRef<Editor | undefined> = useEditor({
   },
   // StarterKit enthält seit Tiptap 3 auch Underline und Strike. Link und TrailingNode sind neu und bleiben aus,
   // damit das erzeugte HTML wie bisher bleibt (keine Links, kein automatisch angehängter leerer Absatz).
-  extensions: [StarterKit.configure({ link: false, trailingNode: false }), TextStyle],
+  extensions: [
+    StarterKit.configure({
+      link: props.links
+        ? {
+            openOnClick: false,
+            autolink: false,
+            // the HTML holds the address only, how a link opens is decided where it is shown
+            HTMLAttributes: { target: null, rel: null, class: null },
+            isAllowedUri: (address, { defaultValidate }) =>
+              defaultValidate(address) && (props.isAllowedLink?.(address) ?? true),
+          }
+        : false,
+      trailingNode: false,
+    }),
+    TextStyle,
+    ...(props.images ? [ReferencedImage.configure({ source: props.images })] : []),
+  ],
   editorProps: {
     attributes: {
       class: "w-100 p-2 p-md-3",
@@ -83,6 +116,8 @@ watch(content, (value) => {
         :is="component.component"
         :editor="editor"
       />
+      <link-menu v-if="links" :editor="editor" :labels="allLabels" :is-allowed-link="isAllowedLink" />
+      <image-menu v-if="images" :editor="editor" :labels="allLabels" :images="images" :image-types="imageTypes" />
     </div>
 
     <editor-content :editor="editor" />

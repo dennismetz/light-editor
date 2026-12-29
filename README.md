@@ -61,3 +61,27 @@ const editor = ref();
 
 `insertContent` replaces a selection, keeps the focus in the editor and returns `false` while the editor is not ready.
 The tiptap instance is exposed as `editor`.
+
+
+### Links and images
+
+Both are off by default (since 1.3.0); without them the editor drops links and images as before. The props are read
+once when the editor is created.
+
+```
+<light-editor
+  v-model="content"
+  links
+  :is-allowed-link="(address) => address.startsWith('https://')"
+  :images="{ upload, load }"
+  image-types="image/jpeg,image/png"
+  :labels="{ link: 'Link', image: 'Insert image' }"
+/>
+```
+
+- `links`: button for links. The HTML holds the address only (`<a href="...">`), no `target` or `rel`.
+  `isAllowedLink` limits the addresses further; dangerous ones such as `javascript:` are always refused.
+- `images`: `upload(file)` stores the file and answers a reference (or `null` if it was refused), `load(reference)`
+  answers an address to display it, e.g. an object URL. The HTML holds only the reference:
+  `<img data-image="reference" alt="description">`. Whoever shows the HTML has to resolve it.
+- `labels`: texts of these tools: `link`, `linkAddress`, `linkInvalid`, `image`, `imageDescription`, `apply`, `remove`.
